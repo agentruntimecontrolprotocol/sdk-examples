@@ -20,7 +20,7 @@ End-to-end, containerized examples for every ARCP SDK. Each subdirectory is a se
 | [python](python/)         | Multi-agent code reviewer (security/perf/style) | `agentruntimecontrolprotocol`                   | `pip install agentruntimecontrolprotocol`                         |
 | [ruby](ruby/)             | Authorized CTF post-exploitation orchestrator (lab-only) | `arcp`                                 | `gem install arcp`                                                |
 | [rust](rust/)             | High-throughput embedding pipeline              | `arcp`                                          | `cargo add arcp`                                                  |
-| [swift](swift/)           | macOS async/await tool-calling agent            | `ARCP` (SwiftPM)                                | `swift package add ARCP` (see [swift/README.md](swift/README.md)) |
+| [swift](swift/)           | On-device bioacoustic classification            | `ARCP` (SwiftPM)                                | `swift package add ARCP` (see [swift/README.md](swift/README.md)) |
 | [typescript](typescript/) | Darknet threat-intel crawler (lab `.onion`)     | `@agentruntimecontrolprotocol/sdk`              | `npm install @agentruntimecontrolprotocol/sdk`                    |
 
 ## Quickstart

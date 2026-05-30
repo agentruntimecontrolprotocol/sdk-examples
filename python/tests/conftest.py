@@ -23,6 +23,12 @@ os.environ.setdefault("LOCAL_CATALOG_DIR", str(_TMP / "catalogs"))
 os.environ.setdefault("ARTIFACT_DIR", str(_TMP / "night_reports"))
 os.environ.setdefault("ALERT_CORPUS_DIR", str(ROOT / "alerts"))
 
+# Import the bundled tools package so its module-level
+# `install_default_tools()` populates the shared ToolRegistry. Without
+# this, tests that exercise the triage / followup agents directly never
+# trigger the registration side effect and tool lookups raise KeyError.
+import arcp_example.runtime.tools  # noqa: E402, F401
+
 
 class FakeJob:
     """Drop-in shim for `arcp.runtime.Job` used inside FakeRawContext."""
