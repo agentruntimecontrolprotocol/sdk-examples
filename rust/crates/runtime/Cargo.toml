@@ -1,0 +1,31 @@
+[package]
+name = "fuzz-runtime"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "The ARCP runtime hosting the fuzz.explore agent."
+
+[[bin]]
+name = "fuzz-runtime"
+path = "src/main.rs"
+
+[dependencies]
+fuzzcommon = { path = "../fuzzcommon" }
+# NOTE: in production this is `arcp = "*"` from crates.io. We use the stub
+# crate because the PROMPT references symbols (`Runtime::builder`,
+# `JobContext::tool_call`, etc.) that don't have stable equivalents yet.
+arcp-stubs = { path = "../arcp-stubs" }
+
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+reqwest = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+sha2 = { workspace = true }
+base64 = { workspace = true }
+hex = { workspace = true }
+rand = { workspace = true }
+async-trait = { workspace = true }

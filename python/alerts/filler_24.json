@@ -1,0 +1,19 @@
+[
+  {
+    "candid": "24621780018000024",
+    "objectId": "ZTF24abfill024",
+    "ra": 269.2712,
+    "dec": -53.1402,
+    "filter": "i",
+    "magpsf": 18.36,
+    "rise_per_day": 0.72,
+    "fwhm": 2.66,
+    "elong": 1.02,
+    "is_real_bogus": 0.68,
+    "drb": 0.85,
+    "ndethist": 2,
+    "tags": [
+      "asteroid"
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "id": "synth-coord-001",
+  "node_count": 12,
+  "edge_count": 18,
+  "description": "Small hand-written seed for the disinformation mapping demo.",
+  "files": {
+    "nodes": "nodes.csv",
+    "edges": "edges.csv",
+    "ground_truth": "ground-truth.json"
+  }
+}

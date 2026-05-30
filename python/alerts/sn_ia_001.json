@@ -1,0 +1,17 @@
+[
+  {
+    "candid": "2462178001400001",
+    "objectId": "ZTF24absnia1",
+    "ra": 11.8895,
+    "dec": -25.2875,
+    "filter": "r",
+    "magpsf": 18.2,
+    "rise_per_day": 0.6,
+    "fwhm": 2.3,
+    "elong": 1.07,
+    "is_real_bogus": 0.92,
+    "drb": 0.91,
+    "ndethist": 6,
+    "tags": ["sn ia", "near-host", "rise_per_day"]
+  }
+]

@@ -1,0 +1,18 @@
+[package]
+name = "arcp-stubs"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Minimal stub of the ARCP agent SDK surface used by this example. Replace with the real `arcp` crate's API as it stabilises."
+
+[dependencies]
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+thiserror = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+tracing = { workspace = true }

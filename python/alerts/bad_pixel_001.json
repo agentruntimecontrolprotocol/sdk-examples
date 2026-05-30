@@ -1,0 +1,17 @@
+[
+  {
+    "candid": "2462178001700001",
+    "objectId": "ZTF24ababp001",
+    "ra": 305.0,
+    "dec": -8.0,
+    "filter": "i",
+    "magpsf": 22.0,
+    "rise_per_day": 0.0,
+    "fwhm": 1.0,
+    "elong": 1.0,
+    "is_real_bogus": 0.2,
+    "drb": 0.05,
+    "ndethist": 1,
+    "tags": ["bad pixel", "artifact", "masked"]
+  }
+]

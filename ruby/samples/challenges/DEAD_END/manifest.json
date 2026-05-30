@@ -1,0 +1,13 @@
+{
+  "id": "DEAD_END",
+  "name": "Unsolvable budget exhaustion demo",
+  "target": "http://10.13.13.40/",
+  "lab_cidr": "10.13.13.0/24",
+  "intended_path": [
+    "recon target",
+    "try plausible modules",
+    "hit credits budget",
+    "emit a clean failed campaign report"
+  ],
+  "win_condition": "BUDGET_EXHAUSTED handled gracefully"
+}

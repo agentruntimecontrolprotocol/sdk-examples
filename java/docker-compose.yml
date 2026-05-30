@@ -1,0 +1,86 @@
+# =============================================================================
+# java - disinformation network mapping
+# =============================================================================
+
+include:
+  - path: ../shared/docker-compose.ollama.yml
+
+services:
+  arcp-runtime:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/java-runtime:dev
+    container_name: arcp-java-runtime
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      ROLE: runtime
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      ARCP_RUNTIME_HOST: ${ARCP_RUNTIME_HOST:-0.0.0.0}
+      ARCP_RUNTIME_PORT: ${ARCP_RUNTIME_PORT:-8080}
+      ARCP_RUNTIME_PATH: ${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-disinfo.scan}
+      ARCP_CHILD_AGENT_NAME: ${ARCP_CHILD_AGENT_NAME:-disinfo.scan_partition}
+      GRAPH_DIR: ${GRAPH_DIR:-/data/graphs}
+      REPORTS_DIR: ${REPORTS_DIR:-/data/reports}
+      DEFAULT_GRAPH_ID: ${DEFAULT_GRAPH_ID:-synth-coord-001}
+      DEFAULT_PARTITIONS: ${DEFAULT_PARTITIONS:-16}
+      DEFAULT_PARALLELISM: ${DEFAULT_PARALLELISM:-4}
+      SIGNALS: ${SIGNALS:-cadence,bio_similarity,coposting}
+      SCAN_BUDGET_USD: ${SCAN_BUDGET_USD:-5.00}
+      SCAN_BUDGET_SPARK_MS: ${SCAN_BUDGET_SPARK_MS:-600000}
+      PARTITION_BUDGET_USD: ${PARTITION_BUDGET_USD:-0.50}
+      PARTITION_BUDGET_SPARK_MS: ${PARTITION_BUDGET_SPARK_MS:-30000}
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-2g}
+      SPARK_EXECUTOR_MEMORY: ${SPARK_EXECUTOR_MEMORY:-2g}
+      SPARK_WORKER_COUNT: ${SPARK_WORKER_COUNT:-2}
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx512m}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "${ARCP_RUNTIME_PORT:-8080}:${ARCP_RUNTIME_PORT:-8080}"
+    volumes:
+      - ./samples/networks:${GRAPH_DIR:-/data/graphs}:ro
+      - ./reports:${REPORTS_DIR:-/data/reports}
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 ${ARCP_RUNTIME_PORT:-8080}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  arcp-client:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/java-client:dev
+    container_name: arcp-java-client
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: client
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-java-disinfo-client}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ARCP_CLIENT_TIMEOUT_MS: ${ARCP_CLIENT_TIMEOUT_MS:-30000}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-disinfo.scan}
+      GRAPH_DIR: ${GRAPH_DIR:-/data/graphs}
+      REPORTS_DIR: ${REPORTS_DIR:-/data/reports}
+      DEFAULT_GRAPH_ID: ${DEFAULT_GRAPH_ID:-synth-coord-001}
+      DEFAULT_PARTITIONS: ${DEFAULT_PARTITIONS:-16}
+      DEFAULT_PARALLELISM: ${DEFAULT_PARALLELISM:-4}
+      SIGNALS: ${SIGNALS:-cadence,bio_similarity,coposting}
+      SCAN_BUDGET_USD: ${SCAN_BUDGET_USD:-5.00}
+      SCAN_BUDGET_SPARK_MS: ${SCAN_BUDGET_SPARK_MS:-600000}
+      JAVA_OPTS: ${JAVA_OPTS:--Xmx256m}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./samples/networks:${GRAPH_DIR:-/data/graphs}:ro
+      - ./reports:${REPORTS_DIR:-/data/reports}

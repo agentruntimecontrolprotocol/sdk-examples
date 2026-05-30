@@ -1,0 +1,88 @@
+# env files
+.env
+.env.local
+**/.env
+!**/.env.example
+SOUL.md
+**/PROMPT.md
+
+# OS
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# logs
+*.log
+logs/
+out/
+**/out/
+reports/
+**/reports/
+loot/
+**/loot/
+work/
+**/work/
+
+# language: node
+node_modules/
+*.tsbuildinfo
+dist/
+.npm/
+.pnpm-store/
+
+# language: python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# language: go
+bin/
+*.test
+*.out
+
+# language: rust
+target/
+Cargo.lock.bak
+
+# language: java/kotlin
+*.class
+*.jar
+*.war
+build/
+.gradle/
+target/
+
+# language: csharp/fsharp
+obj/
+bin/
+
+# language: ruby
+.bundle/
+vendor/bundle/
+*.gem
+
+# language: php
+vendor/
+composer.phar
+
+# language: swift
+.build/
+.swiftpm/
+Packages/
+*.xcodeproj/
+
+# docker
+.docker/
+ollama-data/

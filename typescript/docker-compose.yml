@@ -1,0 +1,63 @@
+# =============================================================================
+# typescript — streaming chat with tool calls
+# =============================================================================
+
+include:
+  - path: ../shared/docker-compose.ollama.yml
+
+services:
+  arcp-runtime:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/typescript-runtime:dev
+    container_name: arcp-typescript-runtime
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      ROLE: runtime
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-4096}
+      ARCP_RUNTIME_HOST: ${ARCP_RUNTIME_HOST:-0.0.0.0}
+      ARCP_RUNTIME_PORT: ${ARCP_RUNTIME_PORT:-8080}
+      ARCP_RUNTIME_PATH: ${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-chat}
+      CHAT_TOOLS: ${CHAT_TOOLS:-search,fetch,calculator}
+      CHAT_TEMPERATURE: ${CHAT_TEMPERATURE:-0.7}
+      CHAT_MAX_TURNS: ${CHAT_MAX_TURNS:-8}
+      STREAM_CHUNK_SIZE: ${STREAM_CHUNK_SIZE:-32}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "${ARCP_RUNTIME_PORT:-8080}:${ARCP_RUNTIME_PORT:-8080}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('net').createConnection(${ARCP_RUNTIME_PORT:-8080}).on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  arcp-client:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/typescript-client:dev
+    container_name: arcp-typescript-client
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: client
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-typescript-chat-client}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ARCP_CLIENT_TIMEOUT_MS: ${ARCP_CLIENT_TIMEOUT_MS:-30000}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-chat}
+      CHAT_PROMPT: ${CHAT_PROMPT:-What is the capital of France, and what is 17 * 23?}
+      CHAT_TOOLS: ${CHAT_TOOLS:-search,fetch,calculator}
+      LOG_LEVEL: ${LOG_LEVEL:-info}

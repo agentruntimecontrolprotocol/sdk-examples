@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arcp-sdk-example-python"
+version = "0.1.0"
+description = "ARCP Python SDK example — Astronomical Transient Triage"
+requires-python = ">=3.11"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "ARCP contributors" }]
+
+# Pinned at runtime via the ARCP_SDK_VERSION build arg in the Dockerfile.
+# Listed here for local development outside Docker.
+dependencies = [
+  "agentruntimecontrolprotocol",
+  "httpx>=0.27",
+  "websockets>=13",
+  "astropy>=6.0",
+  "numpy>=1.26",
+  "matplotlib>=3.8",
+  "textual>=0.60",
+  "aiosqlite>=0.20",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.6", "mypy>=1.11", "pytest>=8.0", "pytest-asyncio>=0.23"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"arcp_example" = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::PendingDeprecationWarning",
+]

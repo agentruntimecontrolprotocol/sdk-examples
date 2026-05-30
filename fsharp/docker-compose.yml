@@ -1,0 +1,69 @@
+# =============================================================================
+# fsharp - classical cipher cryptanalysis
+# =============================================================================
+
+include:
+  - path: ../shared/docker-compose.ollama.yml
+
+services:
+  arcp-runtime:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/fsharp-runtime:dev
+    container_name: arcp-fsharp-runtime
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      ROLE: runtime
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      ARCP_RUNTIME_HOST: ${ARCP_RUNTIME_HOST:-0.0.0.0}
+      ARCP_RUNTIME_PORT: ${ARCP_RUNTIME_PORT:-8080}
+      ARCP_RUNTIME_PATH: ${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-cipher.attack}
+      ARCP_CHILD_AGENT_NAME: ${ARCP_CHILD_AGENT_NAME:-cipher.slot_attack}
+      CIPHER_BUDGET_USD: ${CIPHER_BUDGET_USD:-0.20}
+      CIPHER_BUDGET_ITERS: ${CIPHER_BUDGET_ITERS:-50000}
+      CIPHER_CHILD_BUDGET_ITERS: ${CIPHER_CHILD_BUDGET_ITERS:-5000}
+      CIPHER_MAX_KEYLEN: ${CIPHER_MAX_KEYLEN:-20}
+      CIPHER_HILLCLIMB_BATCH_SIZE: ${CIPHER_HILLCLIMB_BATCH_SIZE:-5000}
+      CIPHER_QUADGRAM_CORPUS: ${CIPHER_QUADGRAM_CORPUS:-/corpora/english_quadgrams.txt}
+      CIPHER_FITNESS_SOLVE_THRESHOLD: ${CIPHER_FITNESS_SOLVE_THRESHOLD:--7.5}
+      CIPHER_SAMPLES_DIR: ${CIPHER_SAMPLES_DIR:-/samples}
+      LOG_LEVEL: ${LOG_LEVEL:-Information}
+    ports:
+      - "${ARCP_RUNTIME_PORT:-8080}:${ARCP_RUNTIME_PORT:-8080}"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 ${ARCP_RUNTIME_PORT:-8080}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  arcp-client:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/fsharp-client:dev
+    container_name: arcp-fsharp-client
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: client
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-fsharp-cipher-client}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ARCP_CLIENT_TIMEOUT_MS: ${ARCP_CLIENT_TIMEOUT_MS:-30000}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-cipher.attack}
+      CIPHER_BUDGET_USD: ${CIPHER_BUDGET_USD:-0.20}
+      CIPHER_BUDGET_ITERS: ${CIPHER_BUDGET_ITERS:-50000}
+      CIPHER_DEFAULT_SAMPLE: ${CIPHER_DEFAULT_SAMPLE:-vigenere-lemon.txt}
+      CIPHER_SAMPLES_DIR: ${CIPHER_SAMPLES_DIR:-/samples}
+      LOG_LEVEL: ${LOG_LEVEL:-Information}

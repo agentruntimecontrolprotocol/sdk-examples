@@ -1,0 +1,19 @@
+[
+  {
+    "candid": "24621780018000022",
+    "objectId": "ZTF24abfill022",
+    "ra": 146.3091,
+    "dec": -2.237,
+    "filter": "r",
+    "magpsf": 20.91,
+    "rise_per_day": -0.04,
+    "fwhm": 1.7,
+    "elong": 1.16,
+    "is_real_bogus": 0.91,
+    "drb": 0.81,
+    "ndethist": 5,
+    "tags": [
+      "variable_star"
+    ]
+  }
+]

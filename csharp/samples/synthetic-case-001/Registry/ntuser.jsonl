@@ -1,0 +1,4 @@
+{"modified": "2024-08-12T14:23:11Z", "hive_path": "C:\\Users\\jdoe\\NTUSER.DAT", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU", "value_name": "a", "value": "winword.exe /n C:\\Users\\jdoe\\Downloads\\invoice.rtf"}
+{"modified": "2024-08-12T14:24:09Z", "hive_path": "C:\\Users\\jdoe\\NTUSER.DAT", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\Run", "value_name": "Updater", "value": "C:\\Users\\Public\\Updater.exe"}
+{"modified": "2024-08-12T14:20:00Z", "hive_path": "C:\\Users\\jdoe\\NTUSER.DAT", "key_path": "Software\\Microsoft\\Office\\16.0\\Word\\Security", "value_name": "VBAWarnings", "value": "1"}
+{"modified": "2024-07-01T09:11:00Z", "hive_path": "C:\\Users\\jdoe\\NTUSER.DAT", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings", "value_name": "ProxyEnable", "value": "0"}

@@ -1,0 +1,22 @@
+{
+  "name": "arcp/sdk-example-php",
+  "description": "ARCP PHP SDK example - phishing-kit teardown sandbox",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.4",
+    "nikic/php-parser": "^5.0",
+    "symfony/console": "^7.0"
+  },
+  "config": {
+    "sort-packages": true,
+    "optimize-autoloader": true
+  },
+  "autoload": {
+    "psr-4": {
+      "Arcp\\Example\\": "src/"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}

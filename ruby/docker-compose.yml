@@ -1,0 +1,113 @@
+# =============================================================================
+# ruby - authorized CTF post-exploitation orchestrator
+# =============================================================================
+
+include:
+  - path: ../shared/docker-compose.ollama.yml
+
+services:
+  arcp-runtime:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/ruby-runtime:dev
+    container_name: arcp-ruby-runtime
+    depends_on:
+      ollama:
+        condition: service_healthy
+      msf-server:
+        condition: service_started
+    environment:
+      ROLE: runtime
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      ARCP_RUNTIME_HOST: ${ARCP_RUNTIME_HOST:-0.0.0.0}
+      ARCP_RUNTIME_PORT: ${ARCP_RUNTIME_PORT:-8080}
+      ARCP_RUNTIME_PATH: ${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-ctf.campaign}
+      LAB_CIDR: ${LAB_CIDR:-10.13.13.0/24}
+      MSF_HOST: ${MSF_HOST:-msf-server}
+      MSF_PORT: ${MSF_PORT:-55553}
+      MSF_SECRET_FILE: ${MSF_SECRET_FILE:-/run/secrets/msfrpc}
+      CHALLENGES_DIR: ${CHALLENGES_DIR:-/work/challenges}
+      LOOT_DIR: ${LOOT_DIR:-/work/loot}
+      CAMPAIGN_BUDGET_USD: ${CAMPAIGN_BUDGET_USD:-0.50}
+      CAMPAIGN_BUDGET_CREDITS: ${CAMPAIGN_BUDGET_CREDITS:-300}
+      PHASE_TIMEOUT_S: ${PHASE_TIMEOUT_S:-120}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    secrets:
+      - msfrpc
+    ports:
+      - "${ARCP_RUNTIME_PORT:-8080}:${ARCP_RUNTIME_PORT:-8080}"
+    volumes:
+      - ./samples/challenges:${CHALLENGES_DIR:-/work/challenges}:ro
+      - ./loot:${LOOT_DIR:-/work/loot}
+    networks:
+      - default
+      - lab
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 ${ARCP_RUNTIME_PORT:-8080}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  arcp-client:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/ruby-client:dev
+    container_name: arcp-ruby-client
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: client
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-ruby-ctf-client}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ARCP_CLIENT_TIMEOUT_MS: ${ARCP_CLIENT_TIMEOUT_MS:-30000}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-ctf.campaign}
+      DEFAULT_CHALLENGE: ${DEFAULT_CHALLENGE:-DVWA-1}
+      CHALLENGES_DIR: ${CHALLENGES_DIR:-/work/challenges}
+      LOOT_DIR: ${LOOT_DIR:-/work/loot}
+      CAMPAIGN_BUDGET_USD: ${CAMPAIGN_BUDGET_USD:-0.50}
+      CAMPAIGN_BUDGET_CREDITS: ${CAMPAIGN_BUDGET_CREDITS:-300}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./samples/challenges:${CHALLENGES_DIR:-/work/challenges}:ro
+      - ./loot:${LOOT_DIR:-/work/loot}
+
+  msf-server:
+    image: metasploitframework/metasploit-framework:latest
+    container_name: arcp-ruby-msf-server
+    command: ["sh", "-lc", "msfrpcd -P \"$$(cat /run/secrets/msfrpc)\" -S -a 0.0.0.0 -p $${MSF_PORT:-55553} -f"]
+    environment:
+      MSF_PORT: ${MSF_PORT:-55553}
+    secrets:
+      - msfrpc
+    networks:
+      - lab
+
+  vuln-target:
+    image: vulnerables/web-dvwa:latest
+    container_name: arcp-ruby-vuln-target
+    networks:
+      lab:
+        ipv4_address: 10.13.13.20
+
+secrets:
+  msfrpc:
+    file: ./secrets/msfrpc.example
+
+networks:
+  lab:
+    name: ${LAB_NETWORK_NAME:-arcp_ruby_lab}
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.13.13.0/24

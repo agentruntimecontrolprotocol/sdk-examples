@@ -1,0 +1,14 @@
+{
+  "case_id": "synthetic-case-001",
+  "description": "Hand-crafted, synthetic Windows forensics bundle that tells a coherent story: user opens a malicious RTF via IE → Word spawns PowerShell → PowerShell downloads payload + adds Run-key persistence → host calls out to C2.",
+  "provenance": "Authored for the ARCP C# SDK example. Not derived from any real case.",
+  "classes": [
+    "Registry",
+    "MFT",
+    "Evtx",
+    "Prefetch",
+    "BrowserHistory",
+    "AmCache",
+    "ShimCache"
+  ]
+}

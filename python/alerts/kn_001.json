@@ -1,0 +1,17 @@
+[
+  {
+    "candid": "2462178001312345",
+    "objectId": "ZTF24abckiln",
+    "ra": 53.4017,
+    "dec": -36.1402,
+    "filter": "r",
+    "magpsf": 19.4,
+    "rise_per_day": 1.1,
+    "fwhm": 2.1,
+    "elong": 1.05,
+    "is_real_bogus": 0.97,
+    "drb": 0.95,
+    "ndethist": 3,
+    "tags": ["kilonova", "host-NGC1365", "fast-rise"]
+  }
+]

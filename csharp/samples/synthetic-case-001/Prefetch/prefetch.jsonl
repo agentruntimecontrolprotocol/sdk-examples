@@ -1,0 +1,4 @@
+{"last_run": "2024-08-12T14:23:12Z", "executable": "WINWORD.EXE", "run_count": 47, "loaded_dlls": ["wwlib.dll", "ole32.dll"]}
+{"last_run": "2024-08-12T14:23:40Z", "executable": "POWERSHELL.EXE", "run_count": 3, "loaded_dlls": ["System.Management.Automation.dll", "wininet.dll"]}
+{"last_run": "2024-08-12T14:24:05Z", "executable": "UPDATER.EXE", "run_count": 1, "loaded_dlls": ["wininet.dll", "ws2_32.dll"]}
+{"last_run": "2024-08-11T09:01:11Z", "executable": "NOTEPAD.EXE", "run_count": 12, "loaded_dlls": ["notepad.exe"]}

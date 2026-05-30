@@ -1,0 +1,91 @@
+# =============================================================================
+# python — Astronomical Transient Triage
+# =============================================================================
+# Four services: ollama, arcp-runtime, alert-source, arcp-client.
+# -----------------------------------------------------------------------------
+
+include:
+  - path: ../shared/docker-compose.ollama.yml
+
+services:
+  arcp-runtime:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/python-runtime:dev
+    container_name: arcp-python-runtime
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      ROLE: runtime
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-4096}
+      ARCP_RUNTIME_HOST: ${ARCP_RUNTIME_HOST:-0.0.0.0}
+      ARCP_RUNTIME_PORT: ${ARCP_RUNTIME_PORT:-8080}
+      ARCP_RUNTIME_PATH: ${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ALERT_FOLLOWUP_THRESHOLD: ${ALERT_FOLLOWUP_THRESHOLD:-0.85}
+      TRIAGE_BUDGET_USD: ${TRIAGE_BUDGET_USD:-0.001}
+      FOLLOWUP_BUDGET_USD: ${FOLLOWUP_BUDGET_USD:-0.02}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./night_reports:/app/night_reports
+    ports:
+      - "${ARCP_RUNTIME_PORT:-8080}:${ARCP_RUNTIME_PORT:-8080}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', ${ARCP_RUNTIME_PORT:-8080}), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  alert-source:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/python-alert-source:dev
+    container_name: arcp-python-alert-source
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: alert-source
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-python-alert-source}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ALERT_CORPUS_DIR: /app/alerts
+      ALERT_REPLAY_RATE: ${ALERT_REPLAY_RATE:-2.0}
+      ALERT_INFLIGHT: ${ALERT_INFLIGHT:-16}
+      ALERT_FOLLOWUP_THRESHOLD: ${ALERT_FOLLOWUP_THRESHOLD:-0.85}
+      TRIAGE_BUDGET_USD: ${TRIAGE_BUDGET_USD:-0.001}
+      NIGHT_TOTAL_BUDGET_USD: ${NIGHT_TOTAL_BUDGET_USD:-10.00}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+  arcp-client:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/python-client:dev
+    container_name: arcp-python-client
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: client
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-python-transient-triage}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ARCP_CLIENT_TIMEOUT_MS: ${ARCP_CLIENT_TIMEOUT_MS:-30000}
+      ARTIFACT_DIR: /app/night_reports
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./night_reports:/app/night_reports
+    tty: true
+    stdin_open: true

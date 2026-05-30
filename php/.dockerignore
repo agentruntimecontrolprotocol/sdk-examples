@@ -1,0 +1,6 @@
+.env
+.env.local
+vendor/
+composer.lock
+*.log
+.git/

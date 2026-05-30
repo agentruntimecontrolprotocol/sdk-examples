@@ -1,0 +1,13 @@
+{
+  "id": "DVWA-1",
+  "name": "DVWA low SQL injection",
+  "target": "http://10.13.13.20/",
+  "lab_cidr": "10.13.13.0/24",
+  "intended_path": [
+    "recon http service",
+    "identify DVWA low-security SQL injection",
+    "open a lab session",
+    "read /root/flag.txt"
+  ],
+  "win_condition": "flag artifact uploaded"
+}

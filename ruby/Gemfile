@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+source "https://rubygems.org"
+
+# The arcp gem is installed by the Dockerfile via `gem install arcp`
+# (latest) or `gem install arcp -v "${ARCP_SDK_VERSION}"`. Listed here for
+# local `bundle install` outside Docker.
+gem "arcp"
+gem "concurrent-ruby"
+gem "tty-prompt"
+gem "tty-spinner"

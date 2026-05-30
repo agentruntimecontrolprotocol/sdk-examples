@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DfirTriage.Runtime</RootNamespace>
+    <AssemblyName>DfirTriage.Runtime</AssemblyName>
+    <!--
+      Overridden by the Dockerfile:
+        ARCP_SDK_VERSION=latest  →  /p:ArcpVersion=*  (NuGet floating)
+        ARCP_SDK_VERSION=1.2.3   →  /p:ArcpVersion=1.2.3
+    -->
+    <ArcpVersion>*</ArcpVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Arcp" Version="$(ArcpVersion)" />
+    <PackageReference Include="Arcp.AspNetCore" Version="$(ArcpVersion)" />
+    <PackageReference Include="QuestPDF" Version="2024.12.3" />
+  </ItemGroup>
+</Project>

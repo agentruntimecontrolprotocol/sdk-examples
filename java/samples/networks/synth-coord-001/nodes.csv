@@ -1,0 +1,13 @@
+id,created_at,bio,followers,posts_per_day
+acct_001,2026-01-01T10:00:00Z,"crypto news and alerts",15,42
+acct_002,2026-01-01T10:04:00Z,"crypto news and alerts",18,40
+acct_003,2026-01-01T10:09:00Z,"crypto news and alerts",13,44
+acct_004,2025-11-03T09:00:00Z,"local sports chat",120,5
+acct_005,2024-06-12T12:00:00Z,"gardening notes",87,2
+acct_006,2026-02-14T08:30:00Z,"market pulse daily",22,38
+acct_007,2026-02-14T08:36:00Z,"market pulse daily",19,39
+acct_008,2026-02-14T08:42:00Z,"market pulse daily",21,37
+acct_009,2023-08-01T17:00:00Z,"book club",44,1
+acct_010,2026-03-20T15:00:00Z,"coupon drop now",9,51
+acct_011,2026-03-20T15:02:00Z,"coupon drop now",11,50
+acct_012,2026-03-20T15:07:00Z,"coupon drop now",10,52

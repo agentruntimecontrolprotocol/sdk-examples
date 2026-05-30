@@ -1,0 +1,10 @@
+source,target,type,timestamp,url
+acct_001,acct_002,repost,2026-05-01T10:00:03Z,https://synthetic-domain.example/a
+acct_002,acct_003,repost,2026-05-01T10:00:07Z,https://synthetic-domain.example/a
+acct_003,acct_001,quote,2026-05-01T10:00:11Z,https://synthetic-domain.example/a
+acct_006,acct_007,repost,2026-05-02T11:30:03Z,https://market-sim.example/promo
+acct_007,acct_008,repost,2026-05-02T11:30:08Z,https://market-sim.example/promo
+acct_008,acct_006,quote,2026-05-02T11:30:13Z,https://market-sim.example/promo
+acct_010,acct_011,repost,2026-05-03T12:45:01Z,https://coupon-sim.example/drop
+acct_011,acct_012,repost,2026-05-03T12:45:04Z,https://coupon-sim.example/drop
+acct_012,acct_010,quote,2026-05-03T12:45:09Z,https://coupon-sim.example/drop

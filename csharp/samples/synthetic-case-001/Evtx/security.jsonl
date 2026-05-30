@@ -1,0 +1,6 @@
+{"time": "2024-08-12T14:22:30Z", "channel": "Security", "event_id": 4624, "source": "Microsoft-Windows-Security-Auditing", "description": "Logon: jdoe interactive"}
+{"time": "2024-08-12T14:23:12Z", "channel": "Sysmon", "event_id": 1, "source": "winword.exe", "description": "Process create: WINWORD.EXE opened invoice.rtf"}
+{"time": "2024-08-12T14:23:40Z", "channel": "Sysmon", "event_id": 1, "source": "powershell.exe", "description": "powershell.exe -nop -w hidden -enc <b64 stager> (parent=winword.exe)"}
+{"time": "2024-08-12T14:24:05Z", "channel": "Security", "event_id": 4688, "source": "audit", "description": "Process created: C:\\Users\\Public\\Updater.exe (parent=powershell.exe)"}
+{"time": "2024-08-12T14:24:18Z", "channel": "Sysmon", "event_id": 3, "source": "Updater.exe", "description": "Network connect to 185.203.118.42:443 (suspected C2)"}
+{"time": "2024-08-12T13:01:00Z", "channel": "System", "event_id": 7045, "source": "Service Control Manager", "description": "Service installed: WindowsModulesInstaller"}

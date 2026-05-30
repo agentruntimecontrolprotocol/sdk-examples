@@ -1,0 +1,104 @@
+# =============================================================================
+# php - phishing-kit teardown sandbox
+# =============================================================================
+
+include:
+  - path: ../shared/docker-compose.ollama.yml
+
+services:
+  arcp-runtime:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/php-runtime:dev
+    container_name: arcp-php-runtime
+    depends_on:
+      ollama:
+        condition: service_healthy
+      php-sandbox:
+        condition: service_started
+    environment:
+      ROLE: runtime
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
+      ARCP_RUNTIME_HOST: ${ARCP_RUNTIME_HOST:-0.0.0.0}
+      ARCP_RUNTIME_PORT: ${ARCP_RUNTIME_PORT:-8080}
+      ARCP_RUNTIME_PATH: ${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-kit.analyze}
+      ARCP_CHILD_AGENT_NAME: ${ARCP_CHILD_AGENT_NAME:-kit.analyze_file}
+      SANDBOX_URL: http://php-sandbox:${SANDBOX_PORT:-9200}
+      SANDBOX_DEOBFUSCATE_MAX_ROUNDS: ${SANDBOX_DEOBFUSCATE_MAX_ROUNDS:-8}
+      SANDBOX_PER_CALL_TIMEOUT_MS: ${SANDBOX_PER_CALL_TIMEOUT_MS:-5000}
+      KIT_DIR: ${KIT_DIR:-/work/kit}
+      REPORTS_DIR: ${REPORTS_DIR:-/work/reports}
+      KIT_BUDGET_USD: ${KIT_BUDGET_USD:-0.50}
+      PER_FILE_BUDGET_USD: ${PER_FILE_BUDGET_USD:-0.02}
+      KIT_FILE_COUNT_CAP: ${KIT_FILE_COUNT_CAP:-200}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "${ARCP_RUNTIME_PORT:-8080}:${ARCP_RUNTIME_PORT:-8080}"
+    volumes:
+      - ./work/kit:${KIT_DIR:-/work/kit}
+      - ./work/reports:${REPORTS_DIR:-/work/reports}
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 ${ARCP_RUNTIME_PORT:-8080}"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  arcp-client:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/php-client:dev
+    container_name: arcp-php-client
+    depends_on:
+      arcp-runtime:
+        condition: service_healthy
+    environment:
+      ROLE: client
+      ARCP_RUNTIME_URL: ws://arcp-runtime:${ARCP_RUNTIME_PORT:-8080}${ARCP_RUNTIME_PATH:-/arcp}
+      ARCP_AUTH_TOKEN: ${ARCP_AUTH_TOKEN:-dev-token-change-me}
+      ARCP_CLIENT_NAME: ${ARCP_CLIENT_NAME:-php-kit-client}
+      ARCP_CLIENT_VERSION: ${ARCP_CLIENT_VERSION:-1.0.0}
+      ARCP_CLIENT_TIMEOUT_MS: ${ARCP_CLIENT_TIMEOUT_MS:-30000}
+      ARCP_AGENT_NAME: ${ARCP_AGENT_NAME:-kit.analyze}
+      KIT_DIR: ${KIT_DIR:-/work/kit}
+      REPORTS_DIR: ${REPORTS_DIR:-/work/reports}
+      KIT_BUDGET_USD: ${KIT_BUDGET_USD:-0.50}
+      SAMPLE_KIT_PATH: ${SAMPLE_KIT_PATH:-/work/kit/incoming/synthetic-coinbase-kit.zip}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - ./work/kit:${KIT_DIR:-/work/kit}
+      - ./work/reports:${REPORTS_DIR:-/work/reports}
+
+  php-sandbox:
+    build:
+      context: .
+      args:
+        ARCP_SDK_VERSION: ${ARCP_SDK_VERSION:-latest}
+    image: arcp-sdk-examples/php-sandbox:dev
+    container_name: arcp-php-sandbox
+    environment:
+      ROLE: sandbox
+      SANDBOX_PORT: ${SANDBOX_PORT:-9200}
+      SANDBOX_PHP_VERSION: ${SANDBOX_PHP_VERSION:-8.4}
+      SANDBOX_DEOBFUSCATE_MAX_ROUNDS: ${SANDBOX_DEOBFUSCATE_MAX_ROUNDS:-8}
+      SANDBOX_PER_CALL_TIMEOUT_MS: ${SANDBOX_PER_CALL_TIMEOUT_MS:-5000}
+      KIT_DIR: ${KIT_DIR:-/work/kit}
+      REPORTS_DIR: ${REPORTS_DIR:-/work/reports}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    command: ["sh", "-lc", "php -S 0.0.0.0:$${SANDBOX_PORT:-9200} -t /app/src"]
+    volumes:
+      - ./work/kit:${KIT_DIR:-/work/kit}:ro
+      - ./work/reports:${REPORTS_DIR:-/work/reports}
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 $${SANDBOX_PORT:-9200}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s

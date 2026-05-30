@@ -1,0 +1,18 @@
+{
+  "name": "arcp-sdk-example-typescript",
+  "private": true,
+  "version": "0.0.0",
+  "description": "ARCP TypeScript SDK example — streaming chat with tool calls",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "runtime": "ROLE=runtime tsx src/main.ts",
+    "client": "ROLE=client tsx src/main.ts"
+  },
+  "dependencies": {
+    "@agentruntimecontrolprotocol/sdk": "latest",
+    "tsx": "latest",
+    "undici": "latest",
+    "ws": "latest"
+  }
+}

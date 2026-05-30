@@ -1,0 +1,19 @@
+{
+  "clusters": [
+    {
+      "id": "crypto-burst",
+      "accounts": ["acct_001", "acct_002", "acct_003"],
+      "signals": ["shared_cadence", "near_duplicate_bio", "shared_domain"]
+    },
+    {
+      "id": "market-pulse",
+      "accounts": ["acct_006", "acct_007", "acct_008"],
+      "signals": ["shared_cadence", "near_duplicate_bio", "shared_domain"]
+    },
+    {
+      "id": "coupon-drop",
+      "accounts": ["acct_010", "acct_011", "acct_012"],
+      "signals": ["shared_cadence", "near_duplicate_bio", "shared_domain"]
+    }
+  ]
+}

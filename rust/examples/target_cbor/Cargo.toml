@@ -1,0 +1,15 @@
+[package]
+name = "target_cbor"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Deliberately-buggy CBOR-ish decoder used as the fuzzer's target."
+
+[[bin]]
+name = "target_cbor"
+path = "src/main.rs"
+
+[lib]
+name = "target_cbor"
+path = "src/lib.rs"
